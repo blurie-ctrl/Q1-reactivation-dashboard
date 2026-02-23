@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brandon's BD Dashboard - 27 Export Accounts</title>
+    <style>
+        :root {
+            --color-bg-base: #0f172a;
+            --color-bg-elevated: #1e293b;
+            --color-bg-surface: #334155;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-text-muted: #94a3b8;
+            --color-accent: #38bdf8;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--color-bg-base);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--color-bg-surface);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: var(--color-accent);
+        }
+
+        .subtitle {
+            color: var(--color-text-secondary);
+            font-size: 16px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--color-bg-surface);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: var(--color-accent);
+        }
+
+        .tab.active {
+            color: var(--color-accent);
+            border-bottom-color: var(--color-accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--color-bg-elevated);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--color-bg-surface);
+        }
+
+        .stat-label {
+            color: var(--color-text-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--color-accent);
+        }
+
+        .breakdown {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 4px 0;
+        }
+
+        .table-container {
+            background: var(--color-bg-elevated);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--color-bg-surface);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--color-bg-surface);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--color-text-primary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px;
+            border-top: 1px solid var(--color-bg-surface);
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .tier-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .tier-1 { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .tier-2 { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .tier-3 { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .tier-not { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status-deprioritized { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+        .status-enriched { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .status-outreached { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+        .status-meeting { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            font-weight: 500;
+        }
+
+        select, input {
+            padding: 8px 12px;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--color-bg-surface);
+            border-radius: 6px;
+            color: var(--color-text-primary);
+            font-size: 14px;
+        }
+
+        select:focus, input:focus {
+            outline: 2px solid var(--color-accent);
+            background: var(--color-bg-elevated);
+        }
+
+        .account-details {
+            background: var(--color-bg-elevated);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .detail-section {
+            margin-bottom: 20px;
+        }
+
+        .detail-section h4 {
+            color: var(--color-accent);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .detail-content {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .channel-mix {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .channel-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: var(--color-bg-surface);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .expand-btn {
+            background: var(--color-accent);
+            color: var(--color-bg-base);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .expand-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .collapse-btn {
+            background: var(--color-bg-surface);
+            color: var(--color-text-secondary);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .section-header {
+            font-size: 20px;
+            color: var(--color-accent);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: var(--color-text-secondary);
+        }
+
+        .next-step {
+            color: var(--color-accent);
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Brandon's BD Dashboard</h1>
+            <p class="subtitle">Export BD Q1'26 Pipeline - 34 Accounts (27 Active + 7 Additional)</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('overview')">Overview</button>
+            <button class="tab" onclick="showTab('all-accounts')">All Accounts Activity</button>
+            <button class="tab" onclick="showTab('tier3-training')">Tier 3 Training View</button>
+            <button class="tab" onclick="showTab('tier3-details')">Tier 3 Account Details</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Accounts</div>
+                    <div class="stat-value">34</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">By Tier</div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span>Tier 1:</span><span>9</span></div>
+                        <div class="breakdown-item"><span>Tier 2:</span><span>11</span></div>
+                        <div class="breakdown-item"><span>Tier 3:</span><span>8</span></div>
+                        <div class="breakdown-item"><span>Not Tiered:</span><span>6</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">By BD Status</div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span>Deprioritized:</span><span>18</span></div>
+                        <div class="breakdown-item"><span>Contact Enriched:</span><span>10</span></div>
+                        <div class="breakdown-item"><span>Outreached:</span><span>4</span></div>
+                        <div class="breakdown-item"><span>Meeting:</span><span>2</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Top Verticals</div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span>Retail:</span><span>6</span></div>
+                        <div class="breakdown-item"><span>Media:</span><span>6</span></div>
+                        <div class="breakdown-item"><span>CPG:</span><span>5</span></div>
+                        <div class="breakdown-item"><span>Health & Wellness:</span><span>5</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">Account Distribution Summary</div>
+            <div class="info-box">
+                <strong>Pipeline Health:</strong> 34 total accounts across 4 tiers. Tier 1 (9 accounts) represents highest-priority reactivation targets focused on IL verticals (Health & Wellness, Affiliation, Finance, RMG). Tier 3 (8 accounts) has complete 1-pagers and outreach emails ready for deployment. 18 accounts currently deprioritized need re-engagement.
+            </div>
+        </div>
+
+        <!-- All Accounts Activity Tab -->
+        <div id="all-accounts" class="tab-content">
+            <div class="filters">
+                <div class="filter-group">
+                    <label class="filter-label">Filter by Tier:</label>
+                    <select id="tierFilter" onchange="filterTable()">
+                        <option value="">All Tiers</option>
+                        <option value="Tier 1">Tier 1</option>
+                        <option value="Tier 2">Tier 2</option>
+                        <option value="Tier 3">Tier 3</option>
+                        <option value="Not Tiered">Not Tiered</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Filter by Status:</label>
+                    <select id="statusFilter" onchange="filterTable()">
+                        <option value="">All Statuses</option>
+                        <option value="Deprioritized">Deprioritized</option>
+                        <option value="Contact Enriched">Contact Enriched</option>
+                        <option value="Outreached">Outreached</option>
+                        <option value="Meeting">Meeting</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Search Account:</label>
+                    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Type account name...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="activityTable">
+                    <thead>
+                        <tr>
+                            <th>Account Name</th>
+                            <th>Tier</th>
+                            <th>BD Status</th>
+                            <th>Vertical</th>
+                            <th>QTD Outreach</th>
+                            <th># Outreach</th>
+                            <th>Last Outreach</th>
+                            <th>Days Since</th>
+                            <th>QTD Meeting</th>
+                            <th>Onboarded</th>
+                            <th>QTD GAV</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tier 3 Training View Tab -->
+        <div id="tier3-training" class="tab-content">
+            <div class="section-header">Tier 3 Accounts - Training & Next Steps</div>
+            <div class="info-box">
+                <strong>Tier 3 Focus:</strong> These 8 accounts have lower strategic priority but complete reactivation materials. Each has a custom 1-pager and first outreach email in the strategy document. Use this view to track next steps and practice account-based outreach sequences.
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Account Name</th>
+                            <th>BD Status</th>
+                            <th>QTD Outreach</th>
+                            <th>Last Outreach</th>
+                            <th>Days Since</th>
+                            <th>QTD Meeting</th>
+                            <th>Next Step</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tier3TableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tier 3 Details Tab -->
+        <div id="tier3-details" class="tab-content">
+            <div class="section-header">Tier 3 Account Details - 1-Pagers & Outreach Materials</div>
+            <div class="info-box">
+                <strong>How to Use:</strong> Each Tier 3 account below has its complete 1-pager, first outreach email, and Pathmatics channel mix data. Click "View Details" to expand the full materials for review or to copy for your outreach.
+            </div>
+
+            <div id="tier3DetailsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const activityData = [
+            {"Account Name":"Plus500","Tier":"Not Tiered","BD Account Status":"Outreached","Vertical":"Financial Services","QTD Outreach":"Yes","# of QTD Outreach":2,"Last Outreach Date":"Jan 18, 2026","# of Day Since Last Outreach":35.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Agency D7","Tier":"Not Tiered","BD Account Status":"Outreached","Vertical":"Agency","QTD Outreach":"Yes","# of QTD Outreach":2,"Last Outreach Date":"Jan 16, 2026","# of Day Since Last Outreach":37.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"avocadogreenmattress","Tier":"Not Tiered","BD Account Status":"Outreached","Vertical":"Retail","QTD Outreach":"Yes","# of QTD Outreach":1,"Last Outreach Date":"Jan 13, 2026","# of Day Since Last Outreach":40.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Flycatcher Toys","Tier":"Not Tiered","BD Account Status":"Outreached","Vertical":"Retail","QTD Outreach":"Yes","# of QTD Outreach":1,"Last Outreach Date":"Jan 16, 2026","# of Day Since Last Outreach":37.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Traffic Icons","Tier":"Not Tiered","BD Account Status":"Meeting","Vertical":"Business Services","QTD Outreach":"Yes","# of QTD Outreach":1,"Last Outreach Date":"Jan 16, 2026","# of Day Since Last Outreach":37.0,"QTD Meeting":"Yes","# of QTD Meeting":1,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"idoz.net","Tier":"Not Tiered","BD Account Status":"Meeting","Vertical":"Business Services","QTD Outreach":"Yes","# of QTD Outreach":1,"Last Outreach Date":"Jan 16, 2026","# of Day Since Last Outreach":37.0,"QTD Meeting":"Yes","# of QTD Meeting":1,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Bliss.Me","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"Health & Wellness","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Jul 21, 2025","# of Day Since Last Outreach":216.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Brand Co","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"Affiliate Marketing","QTD Outreach":"Yes","# of QTD Outreach":1,"Last Outreach Date":"Jan 20, 2026","# of Day Since Last Outreach":33.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Convertologic","Tier":"Tier 1","BD Account Status":"Contact Enriched","Vertical":"Gaming","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Apr 24, 2025","# of Day Since Last Outreach":304.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Gainful Health Inc.","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"Health & Wellness","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 19, 2025","# of Day Since Last Outreach":126.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Mayvenn Inc.","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"Health & Wellness","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Jul 27, 2025","# of Day Since Last Outreach":210.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Moon Juice Ventures, LLC","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"Health & Wellness","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Dec 31, 2025","# of Day Since Last Outreach":53.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Mostro Digital","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"Affiliate Marketing","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 23, 2025","# of Day Since Last Outreach":122.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Musely (Face RX)","Tier":"Tier 1","BD Account Status":"Deprioritized","Vertical":"CPG","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 22, 2025","# of Day Since Last Outreach":123.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Nutri Health","Tier":"Tier 1","BD Account Status":"Contact Enriched","Vertical":"Health & Wellness","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 23, 2025","# of Day Since Last Outreach":122.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Avaline LTD","Tier":"Tier 2","BD Account Status":"Deprioritized","Vertical":"CPG","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 20, 2025","# of Day Since Last Outreach":125.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Bubble Beauty Inc.","Tier":"Tier 2","BD Account Status":"Deprioritized","Vertical":"CPG","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 19, 2025","# of Day Since Last Outreach":126.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Calypsa","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Retail","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 22, 2025","# of Day Since Last Outreach":123.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Elena Lingerie","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Retail","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 24, 2025","# of Day Since Last Outreach":121.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"framestory","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Business Services","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 19, 2025","# of Day Since Last Outreach":126.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Minute Media","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Media","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 23, 2025","# of Day Since Last Outreach":122.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Mixtiles LTD","Tier":"Tier 2","BD Account Status":"Deprioritized","Vertical":"Retail","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 19, 2025","# of Day Since Last Outreach":126.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Moonee","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Gaming","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 23, 2025","# of Day Since Last Outreach":122.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Natasha Denona","Tier":"Tier 2","BD Account Status":"Deprioritized","Vertical":"CPG","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 19, 2025","# of Day Since Last Outreach":126.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Tailor Brands","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Media","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 22, 2025","# of Day Since Last Outreach":123.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Talisa","Tier":"Tier 2","BD Account Status":"Contact Enriched","Vertical":"Retail","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 22, 2025","# of Day Since Last Outreach":123.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Barges Technologies","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"Business Services","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Jul 15, 2025","# of Day Since Last Outreach":222.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Bumpy Inc.","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"Media","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 23, 2025","# of Day Since Last Outreach":122.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"ExplorAds","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"Media","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Dec 28, 2025","# of Day Since Last Outreach":56.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Kasamba","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"Business Services","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Oct 20, 2025","# of Day Since Last Outreach":125.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Kismia - Genesis","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"Media","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Jun 9, 2025","# of Day Since Last Outreach":258.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Likasso GmbH","Tier":"Tier 3","BD Account Status":"Contact Enriched","Vertical":"Business Services","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"-","# of Day Since Last Outreach":null,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Mylee","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"CPG","QTD Outreach":"No","# of QTD Outreach":0,"Last Outreach Date":"Feb 3, 2025","# of Day Since Last Outreach":384.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0},
+            {"Account Name":"Word-Line","Tier":"Tier 3","BD Account Status":"Deprioritized","Vertical":"Media","QTD Outreach":"Yes","# of QTD Outreach":1,"Last Outreach Date":"Jan 20, 2026","# of Day Since Last Outreach":33.0,"QTD Meeting":"No","# of QTD Meeting":0,"Onboarded":"No","QTD GAV":0}
+        ];
+
+        const tier3Data = {
+            "Kasamba": {
+                "spend": "$474,556",
+                "channels": "YouTube ($463,772, 97.7%) | TikTok ($3,819, 0.8%) | Facebook ($3,506, 0.7%)",
+                "onepager": `**Advertiser:** Kasamba
+**Vertical:** Business Services -- Psychic Services (App + Web)
+**Stage:** Deprioritized, no recent outreach
+
+**1. Why Snap, Why Now**
+- Kasamba is investing meaningfully on YouTube, Meta, and TikTok to acquire new users, with testimonial-style video creatives
+- Psychic/astrology content performs well with younger, mobile-first audiences on Snap
+- No current Snap presence - any test is incremental
+
+**2. Objective & KPIs**
+Primary: Acquire new paying users (first paid reading) at competitive CPA vs Meta/TikTok
+Secondary KPIs: Cost per app install/signup, first-session rate, creative diagnostics
+
+**3. Test Design (4 Weeks)**
+Scope: US, 4-week test
+Setup: 1-2 campaigns optimizing to in-app event (signup/first reading)
+    - 2-3 ad sets: Broad 18-44, astrology/tarot/spirituality interests, optional lookalike
+    - Format: Story + Spotlight video (9-15s)
+Creative: Repurpose YouTube/TikTok testimonials into Snap-native format
+    1. Testimonial clarity story
+    2. Zodiac match / destiny angle
+    3. Instant access / convenience
+
+**4. Measurement & Guardrails**
+- Weekly readouts with week-2 deep-dive
+- Pause if CPA > X% above Meta/TikTok benchmark by week 2
+- Scale if on track or better`,
+                "email": `**Subject:** Kasamba x Snap -- we'll do the heavy lifting on a focused 4-week test
+
+Hi [Name],
+
+I have been looking at how Kasamba is acquiring new users today -- especially the testimonial-style videos you are running across YouTube and social -- and it is clear the story resonates. You are already doing the hard work of educating and converting people who are curious about readings into paying users.
+
+I would like to propose a **very focused 4-week Snap test** where **my team does the heavy lifting** to reuse what is already working for you and see if we can hit a competitive CPA for new paying users:
+
+- **Objective:** new paying users (first reading) at or below your current Meta/TikTok economics.
+- **Setup:** we build the full campaign structure on Snap (US, app + web funnels), including audience strategy and 2-3 ad sets (broad + astrology/relationship interest clusters).
+- **Creative:** we map your best testimonial and zodiac creatives into Snap-native vertical video, write the briefs, and propose 3-4 concepts so your team mainly reviews and approves.
+- **Guardrails:** by week 2 we check CPA versus your benchmarks and either double down on what is working or pause with no long-term commitment.
+
+If you are open, I can send over a **one-page test outline** with the above details and then use a 20-30 minute working session to refine it with your numbers and constraints.
+
+Would next week work for a quick working session?
+
+Best,
+Brandon`
+            },
+            "Bumpy Inc.": {
+                "spend": "$1,494,841",
+                "channels": "TikTok ($727,321, 48.7%) | Instagram ($414,549, 27.7%) | Facebook ($352,971, 23.6%)",
+                "onepager": `**Advertiser:** Bumpy Inc.
+**Vertical:** Media -- Online Dating (App)
+**Stage:** Deprioritized
+
+**1. Why Snap, Why Now**
+- Bumpy leaning heavily into TikTok and Meta with short, performance-oriented app-install creatives
+- Product is highly visual, social, and mobile-native - aligns with Snap audience
+- Controlled Snap test = low-risk way to add another scaled UA channel
+
+**2. Objective & KPIs**
+Primary: Drive new app installs → registration at or below existing CPI / cost per registration on TikTok/Meta
+Secondary: CPI, registration rate from install, early engagement signals
+
+**3. Test Design (4 Weeks)**
+Scope: US, 4 weeks
+Setup: 1 UA campaign optimized to in-app registration
+    - 2-3 ad sets: 18-34 broad, dating/lifestyle/nightlife interests, optional LAL
+    - Format: Story + Spotlight video (6-10s)
+Creative: 3-4 concepts
+    1. "Beyond the usual apps" - UGC acknowledging dating app fatigue
+    2. Free/low-friction trial angle
+    3. Differentiator (global connections, niche, better matching)
+
+**4. Measurement & Guardrails**
+- Benchmark: Bumpy's existing CPI / cost per registration
+- Week-2 check: pause if far above benchmark, ramp if within band`,
+                "email": `**Subject:** Bumpy x Snap -- let us stand up a parallel UA lane for you
+
+Hi [Name],
+
+From the outside it looks like Bumpy is doing a strong job driving app installs via TikTok and Meta with concise, performance-driven creatives. Given that, I think you are leaving some easy incremental volume on the table by not testing Snap in a structured way.
+
+Rather than ask your team to figure out Snap from scratch, my proposal is a **4-week, done-for-you test** where we do the heavy lifting:
+
+- **Objective:** match or beat your current cost per registration / profile completion.
+- **Setup:** my team builds the full Snap campaign (US, 18-34, dating/lifestyle interest clusters, optimization to registration), including all ad set and bidding logic.
+- **Creative:** we take the angles that already work for you on TikTok/Meta ("tired of the same apps?", try for free, etc.) and write Snap-native video briefs so your designers mainly adapt, not reinvent.
+- **Guardrails:** at the two-week mark we look at CPI and cost per registration versus your benchmarks and either ramp what is working or pause with no ongoing commitment.
+
+If this seems worth exploring, I can send a **one-page outline** and then use 20-30 minutes together to plug in your actual targets and constraints.
+
+Is there a good time next week for a quick working session?
+
+Best,
+Brandon`
+            },
+            "ExplorAds": {
+                "spend": "$47,953",
+                "channels": "Facebook ($47,381, 98.8%) | Instagram ($572, 1.2%)",
+                "onepager": `**Advertiser:** ExplorAds
+**Vertical:** Media -- Publishers / Performance Aggregator
+**Stage:** Deprioritized
+
+**1. Why Snap, Why Now**
+- ExplorAds acts as performance publisher/aggregator with focus on Facebook and social/display
+- Running multiple offers: funded master's programs, healthcare jobs in Dubai, teaching certificates
+- Snap's young, mobile, discovery-oriented audience fits education, career, relocation leadgen offers
+
+**2. Objective & KPIs**
+Primary: Prove Snap can deliver qualified leads for 1-2 priority offers at or below current blended CPL
+Secondary: CTR / swipe-up rate, lead quality indicators
+
+**3. Test Design (4 Weeks)**
+Scope: US, 4 weeks
+Offers: Choose 1-2 proven offers (e.g., funded master's abroad, healthcare/teaching jobs in Dubai)
+Setup: 1 campaign per offer, optimized to lead submission
+    - 2-3 ad sets: education/career growth interests, job seeker interests
+    - Format: Story video or static with strong CTAs
+Creative: Adapt existing winning ads
+    1. Funded master's program angle
+    2. Premium jobs abroad
+    3. Lead magnet framing (quiz, check eligibility)
+
+**4. Measurement & Guardrails**
+- Benchmark: ExplorAds' current CPL per offer across Meta/other channels
+- Week-2 check: pause if CPL materially higher, scale if competitive`,
+                "email": `**Subject:** ExplorAds x Snap -- low-friction test to add another leadgen lane
+
+Hi [Name],
+
+From the outside, ExplorAds looks like a pure performance shop -- the Pathmatics view shows multiple offers (funded master's, jobs in healthcare/education, etc.) running across Facebook and other channels with a clear focus on CPL. That is exactly the kind of motion that tends to work well on Snap when it is set up correctly.
+
+Rather than pitching Snap in the abstract, I would like to propose a **simple 4-week pilot** on **1-2 of your proven offers** where **my team does the heavy lifting**:
+
+- **Objective:** generate qualified leads at a CPL that is competitive with your existing social mix.
+- **Setup:** we propose the full Snap structure -- one campaign per offer, US-only, and 2-3 ad sets aligned to education/career interests -- and handle all the build so your team mostly reviews.
+- **Creative:** we adapt what is already working (e.g., "funded master's abroad", "jobs in Dubai" angles) into Snap-native Story/Spotlight formats, and provide 3-4 ready-to-use concepts per offer.
+- **Guardrails:** at the two-week mark we compare Snap CPL against your current benchmarks, and if it is not on track, we pause; if it is, we agree on a plan to scale and roll the playbook into more offers.
+
+If this sounds directionally interesting, I can send you a **one-page outline** with a concrete proposal for two specific offers, then use a 20-30 minute call to plug in your actual CPL targets and constraints.
+
+Is there a time next week when you could review this together?
+
+Best,
+Brandon`
+            },
+            "Kismia - Genesis": {
+                "spend": "$730,338",
+                "channels": "TikTok ($547,656, 75.0%) | Instagram ($83,075, 11.4%) | Facebook ($81,673, 11.2%)",
+                "onepager": `**Advertiser:** Kismia (Genesis)
+**Vertical:** Media -- Online Dating (App)
+**Stage:** Deprioritized
+
+**1. Why Snap, Why Now**
+- Mobile-first dating product already investing in performance UA across social networks
+- Dating is highly visual, social use case fitting Snap's Story and Spotlight environments
+- Structured Snap test can show incremental installs + registrations at competitive CPI
+
+**2. Objective & KPIs**
+Primary: Drive new app installs → register/create profile at or below current cost per registration
+Secondary: CPI, registration rate from install, early engagement events
+
+**3. Test Design (4 Weeks)**
+Scope: Start with key English-speaking market (US or UK), 4 weeks
+Setup: 1 UA campaign optimized to in-app registration
+    - 2-3 ad sets: 18-34 age-gated broad, dating/relationships/lifestyle interests, optional LAL
+    - Format: Story + Spotlight videos (6-10s), optional static/collection
+Creative: Mirror what works elsewhere
+    1. "New faces, new energy"
+    2. Serious connections / better matches
+    3. Low-friction trial
+
+**4. Measurement & Guardrails**
+- Benchmark: Kismia's current CPI and cost per registration on TikTok/Meta
+- Week-2 check: pause if significantly above targets, scale if within agreed band`,
+                "email": `**Subject:** Kismia x Snap -- we'll handle the heavy lifting on a dating UA test
+
+Hi [Name],
+
+Kismia is clearly set up as a serious performance dating app -- from the outside it looks like you are already leaning on TikTok/Meta and similar channels to drive installs and registrations. That same motion can translate well to Snap when it is structured correctly.
+
+Rather than asking your team to figure Snap out from scratch, I would like to propose a **4-week, done-for-you test** where **my team does the heavy lifting**:
+
+- **Objective:** new installs that go on to register / complete a profile at a cost that is competitive with your existing channels.
+- **Setup:** we build the full Snap campaign (US/UK, 18-34, dating + lifestyle interest clusters, optimization to registration), including all ad sets and bidding.
+- **Creative:** we map the concepts that already perform for you (tired of the same apps, better matches, free to try) into Snap-native Story/Spotlight videos and share 3-4 ready-to-use ideas so your designers mainly adapt.
+- **Guardrails:** at the two-week mark we compare CPI and cost per registration vs your benchmarks and either ramp what works or pause with no ongoing commitment.
+
+If this sounds directionally useful, I can send you a **one-page outline** with a concrete test proposal, then use a 20-30 minute call to plug in your actual targets and constraints.
+
+Would next week work for a quick working session?
+
+Best,
+Brandon`
+            },
+            "Barges Technologies": {
+                "spend": "$1,078,616",
+                "channels": "YouTube ($845,251, 78.4%) | Facebook ($132,116, 12.2%) | Instagram ($101,248, 9.4%)",
+                "onepager": `**Advertiser:** Barges Technologies
+**Vertical:** Business Services -- Software (B2B SaaS)
+**Stage:** Deprioritized
+
+**1. Why Snap, Why Now**
+- B2B software provider with growth levers in search, content, performance social
+- Snap can be low-funnel awareness and leadgen complement if tested tightly
+- Targets decision-makers in marketing, media, e-commerce as consumers
+- Constrained test can answer if Snap efficiently generates top/mid-funnel B2B leads
+
+**2. Objective & KPIs**
+Primary: Generate qualified demo/trial leads at or below target CPL for SaaS economics
+Secondary: Click-through / swipe-up rate, email open/response rate from leads
+
+**3. Test Design (4 Weeks)**
+Scope: US (core market), 4 weeks, modest pilot budget
+Setup: 1-2 leadgen campaigns to web form (demo request/trial)
+    - 2-3 ad sets: business-relevant interests (marketing, analytics, SaaS, entrepreneurship), optional LAL
+    - Format: Story or static with clean value-prop message, single CTA
+Creative: Turn existing SaaS messaging into Snap-appropriate creatives
+    1. Clear value prop
+    2. Offer-driven lead magnet
+    3. Social proof
+
+**4. Measurement & Guardrails**
+- Benchmark: Blended CPL for comparable demo/trial leads on Meta/LinkedIn
+- Week-2 check: pause if clearly above range, controlled scale-up if within range`,
+                "email": `**Subject:** Quick, low-risk Snap pilot to support Barges' demand gen
+
+Hi [Name],
+
+B2B software is not the first thing people think about when they hear "Snap," but we have seen focused tests work when the setup is tight and the expectations are clear. Given Barges' performance and demand-gen mindset, I think there is room for a small, contained experiment.
+
+My suggestion is a **4-week pilot** where **my team does the heavy lifting**:
+
+- **Objective:** generate qualified demo / trial leads at a CPL that fits your SaaS economics.
+- **Setup:** we design and build a compact Snap campaign (US only, business-relevant interest clusters, optional lookalike from your customer list) optimized to your existing demo/trial form.
+- **Creative:** we translate your existing SaaS messaging -- clear value prop, offer, social proof -- into Snap Story/static units and provide multiple ready-to-use concepts so your designers can move fast.
+- **Guardrails:** at the two-week mark we compare CPL and early lead quality to your current paid channels and either ramp or stop with no long-term commitment.
+
+If this is at least worth a conversation, I can send you a **one-pager** outlining a concrete test structure and then use 20-30 minutes to adjust it to your actual targets and constraints.
+
+Would next week be a good time to walk through this?
+
+Best,
+Brandon`
+            },
+            "Mylee": {
+                "spend": "$6,642",
+                "channels": "Instagram ($5,116, 77.0%) | Facebook ($1,526, 23.0%)",
+                "onepager": `**Advertiser:** Mylee
+**Vertical:** CPG / Retail -- Beauty & Personal Care (Nail / At-home treatments)
+**Stage:** Deprioritized, UK-based
+
+**1. Why Snap, Why Now**
+- Highly visual beauty products perfect for before/after, tutorial, UGC content
+- Beauty and DIY treatments are natural fit for Snap's young, style-conscious audience in UK
+- Prove solid ROAS/CAC to treat Snap as complementary DR channel alongside Meta/TikTok
+
+**2. Objective & KPIs**
+Primary: Acquire new customers for hero products at blended ROAS that meets/beats current paid-social
+Secondary: Click-through / swipe-up rate, add-to-cart and checkout start rates
+
+**3. Test Design (4 Weeks)**
+Scope: UK (+ optional English-speaking markets if aligned with shipping), 4 weeks
+Setup: 1-2 campaigns optimized to purchase (with pixel/CAPI)
+    - 2-3 ad sets: Broad women 18-34, beauty/nail interests, optional retargeting
+    - Format: Story and Spotlight video (quick tutorials, transformations, unboxings)
+Creative: Lead on creative brief, they supply assets
+    1. Before/after transformations
+    2. Simple "how-to"
+    3. Offer-driven UGC
+
+**4. Measurement & Guardrails**
+- Benchmark: Blended ROAS/CAC on Meta/TikTok
+- Week-2 check: cut underperformers if below target, small scale-up if within range`,
+                "email": `**Subject:** Mylee x Snap -- we'll build a quick, visual test for UK beauty buyers
+
+Hi [Name],
+
+Mylee's products are exactly the kind that tend to perform well on Snap -- highly visual, easy to demonstrate, and perfect for "before/after" and quick tutorial content. From the outside it looks like you are already doing a lot of the heavy lifting on Meta/TikTok.
+
+I would like to propose a **4-week test in the UK** where **my team does the heavy lifting** to turn your existing content into a Snap-native DR program:
+
+- **Objective:** new customers for your hero products at a ROAS / CAC that is competitive with your current paid-social mix.
+- **Setup:** we design and build the full Snap campaign (UK, 18-34, beauty/nail interest clusters, purchase optimization) and handle all the mechanics.
+- **Creative:** we write and share concrete concepts -- before/after, quick "how-to", and UGC-style offer videos -- and map them to your existing assets so the creative lift on your side stays low.
+- **Guardrails:** at the two-week mark we look at ROAS and CAC versus your existing channels and either ramp what is working or pause without ongoing commitment.
+
+If that feels worth a look, I can send over a **one-pager** outlining this test and then spend 20-30 minutes together tailoring it to your numbers and inventory.
+
+Best,
+Brandon`
+            },
+            "Likasso GmbH": {
+                "spend": "No Pathmatics data (Germany-based, US export data only)",
+                "channels": "No channel data available",
+                "onepager": `**Advertiser:** Likasso GmbH
+**Vertical:** Agency / Affiliate Marketing (EU-based)
+**Stage:** Deprioritized, Germany-based
+
+**1. Why Snap, Why Now**
+- Agency or performance affiliate player working across multiple offers/clients
+- Successful pilot with Likasso creates repeatable Snap playbook across multiple advertisers
+- Structured EU pilot could prove Snap's value as performance channel for client portfolio
+
+**2. Objective & KPIs**
+Primary: Run small pilot with 1-2 Likasso clients to prove Snap delivers agreed CPA/ROAS/CPL targets
+KPIs: Defined per selected client vertical (CPL, cost per first deposit, CAC, ROAS)
+
+**3. Test Design (4 Weeks)**
+Scope: 1-2 core EU markets per client (e.g., DE/AT/CH), 4 weeks
+Clients: Select 1-2 clients where:
+    - Already running significant Meta/TikTok campaigns
+    - Product is good fit for Snap (consumer app, e-com, finance)
+Setup per client:
+    - 1 campaign optimized to primary performance goal
+    - 2-3 ad sets: Broad targeting, interest clusters, optional LAL
+    - Format: Story and Spotlight video; static/collection as needed
+Creative: Vertical-specific Snap frameworks reusable across Likasso's book
+
+**4. Measurement & Guardrails**
+- Benchmark: Client-specific KPI benchmarks on Meta/TikTok
+- Each client test has defined budget and stop-loss
+- Week-2 check per client: pause if not competitive, add to standard playbook if successful`,
+                "email": `**Subject:** Likasso x Snap -- building a reusable Snap playbook for 1-2 clients
+
+Hi [Name],
+
+From what I can see, Likasso operates as a performance partner across multiple advertisers. That is exactly the type of setup where a repeatable Snap playbook can be valuable if we get it right.
+
+My proposal is a **4-week pilot across 1-2 of your clients** where **my team does the heavy lifting** to design and build the Snap side:
+
+- **Objective:** hit client-specific CPA / ROAS / CPL targets that make Snap worth adding alongside Meta/TikTok.
+- **Setup:** for each selected client we design the full Snap structure (geo, optimization event, audiences, bidding) and build the campaigns; your buyers mainly review and align with client goals.
+- **Creative:** we provide vertical-specific frameworks (for gaming, e-com, finance, etc.) and map them to the clients' existing creatives so the lift to get Snap-ready assets is minimal.
+- **Guardrails:** each pilot runs with a clearly defined budget and stop-loss, with a week-2 performance review. If Snap is not competitive, we stop; if it is, we turn the framework into a standard element of your playbook.
+
+If this sounds useful, I can send you a **short 1-pager** with a concrete proposal and then use 20-30 minutes together to pick the right clients and metrics.
+
+Best,
+Brandon`
+            }
+        };
+
+        // Populate activity table
+        function populateActivityTable() {
+            const tbody = document.getElementById('activityTableBody');
+            tbody.innerHTML = '';
+            
+            activityData.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${row['Account Name']}</strong></td>
+                    <td><span class="tier-badge ${getTierClass(row.Tier)}">${row.Tier}</span></td>
+                    <td><span class="status-badge ${getStatusClass(row['BD Account Status'])}">${row['BD Account Status']}</span></td>
+                    <td>${row.Vertical}</td>
+                    <td>${row['QTD Outreach']}</td>
+                    <td>${row['# of QTD Outreach']}</td>
+                    <td>${row['Last Outreach Date']}</td>
+                    <td>${row['# of Day Since Last Outreach'] !== null ? Math.round(row['# of Day Since Last Outreach']) : '-'}</td>
+                    <td>${row['QTD Meeting']}</td>
+                    <td>${row['# of QTD Meeting']}</td>
+                    <td>${row.Onboarded}</td>
+                    <td>$${row['QTD GAV'].toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Populate Tier 3 table
+        function populateTier3Table() {
+            const tbody = document.getElementById('tier3TableBody');
+            tbody.innerHTML = '';
+            
+            const tier3Accounts = activityData.filter(row => row.Tier === 'Tier 3');
+            tier3Accounts.forEach(row => {
+                const nextStep = determineNextStep(row);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${row['Account Name']}</strong></td>
+                    <td><span class="status-badge ${getStatusClass(row['BD Account Status'])}">${row['BD Account Status']}</span></td>
+                    <td>${row['QTD Outreach']}</td>
+                    <td>${row['Last Outreach Date']}</td>
+                    <td>${row['# of Day Since Last Outreach'] !== null ? Math.round(row['# of Day Since Last Outreach']) : '-'}</td>
+                    <td>${row['QTD Meeting']}</td>
+                    <td><span class="next-step">${nextStep}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Populate Tier 3 details
+        function populateTier3Details() {
+            const container = document.getElementById('tier3DetailsContainer');
+            container.innerHTML = '';
+            
+            Object.keys(tier3Data).forEach(accountName => {
+                const data = tier3Data[accountName];
+                const detailsId = `details-${accountName.replace(/\s+/g, '-')}`;
+                
+                const accountDiv = document.createElement('div');
+                accountDiv.className = 'table-container';
+                accountDiv.style.marginBottom = '20px';
+                
+                accountDiv.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th colspan="2" style="font-size: 16px; color: var(--color-accent);">
+                                    ${accountName}
+                                    <button class="expand-btn" onclick="toggleDetails('${detailsId}')" style="float: right;">View Details</button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="width: 30%; font-weight: 600;">Total Pathmatics Spend</td>
+                                <td>${data.spend}</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Top Channels</td>
+                                <td>${data.channels}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="${detailsId}" style="display: none;">
+                        <div class="account-details">
+                            <div class="detail-section">
+                                <h4>📋 One-Pager (Internal)</h4>
+                                <div class="detail-content">${data.onepager}</div>
+                            </div>
+                            <div class="detail-section">
+                                <h4>✉️ First Outreach Email</h4>
+                                <div class="detail-content">${data.email}</div>
+                            </div>
+                            <button class="collapse-btn" onclick="toggleDetails('${detailsId}')">Collapse Details</button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(accountDiv);
+            });
+        }
+
+        // Helper functions
+        function getTierClass(tier) {
+            if (tier === 'Tier 1') return 'tier-1';
+            if (tier === 'Tier 2') return 'tier-2';
+            if (tier === 'Tier 3') return 'tier-3';
+            return 'tier-not';
+        }
+
+        function getStatusClass(status) {
+            if (status === 'Deprioritized') return 'status-deprioritized';
+            if (status === 'Contact Enriched') return 'status-enriched';
+            if (status === 'Outreached') return 'status-outreached';
+            if (status === 'Meeting') return 'status-meeting';
+            return 'status-deprioritized';
+        }
+
+        function determineNextStep(row) {
+            const status = row['BD Account Status'];
+            const outreach = row['QTD Outreach'];
+            const days = row['# of Day Since Last Outreach'];
+            
+            if (status === 'Deprioritized') {
+                if (outreach === 'No') return 'Initial outreach with 1-pager';
+                if (days > 30) return 'Re-engagement sequence';
+                return 'Wait for response';
+            } else if (status === 'Contact Enriched') {
+                return 'Begin outreach with 1-pager';
+            } else if (status === 'Outreached') {
+                if (days > 14) return 'Follow-up sequence';
+                return 'Wait for response';
+            } else if (status === 'Meeting') {
+                return 'Send test plan proposal';
+            }
+            return 'Review status';
+        }
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function filterTable() {
+            const tierFilter = document.getElementById('tierFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            
+            const tbody = document.getElementById('activityTableBody');
+            const rows = tbody.getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const accountName = rows[i].cells[0].textContent.toLowerCase();
+                const tier = rows[i].cells[1].textContent;
+                const status = rows[i].cells[2].textContent;
+                
+                let show = true;
+                
+                if (tierFilter && tier !== tierFilter) show = false;
+                if (statusFilter && status !== statusFilter) show = false;
+                if (searchInput && !accountName.includes(searchInput)) show = false;
+                
+                rows[i].style.display = show ? '' : 'none';
+            }
+        }
+
+        function toggleDetails(detailsId) {
+            const detailsDiv = document.getElementById(detailsId);
+            if (detailsDiv.style.display === 'none') {
+                detailsDiv.style.display = 'block';
+            } else {
+                detailsDiv.style.display = 'none';
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            populateActivityTable();
+            populateTier3Table();
+            populateTier3Details();
+        };
+    </script>
+</body>
+</html>
